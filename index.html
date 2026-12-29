@@ -614,10 +614,13 @@
             </label>
           </div>
           <div class="grid-2" style="margin-block-start:0.65rem; align-items:end;">
-            <label class="field">
-              <span data-i18n="lbl_logo">Logo (Optional)</span>
-              <input type="file" id="logoFile" accept="image/*" />
-            </label>
+            <div class="field" style="display:grid; gap:0.25rem;">
+              <span style="font-size:0.8rem; font-weight:600; color:var(--muted);" data-i18n="lbl_logo">Logo (Optional)</span>
+              <div style="display:flex; gap:0.4rem; align-items:center;">
+                <input type="file" id="logoFile" accept="image/*" style="min-inline-size:0; flex:1;" />
+                <button type="button" class="btn btn-sm btn-danger" id="btnRemoveLogo" style="display:none; flex-shrink:0;" title="Remove Logo" data-i18n="btn_rm_logo">Remove</button>
+              </div>
+            </div>
             <div>
               <span style="font-size:0.8rem; font-weight:600; color:var(--muted); display:block; margin-block-end:0.35rem;" data-i18n="lbl_color">Accent Color</span>
               <div class="swatches" id="swatches">
@@ -822,6 +825,7 @@ Payment due within 14 days via Wise / Bank Transfer / Fiverr.</textarea>
         lbl_date: "Issue Date",
         lbl_due: "Due Date",
         lbl_logo: "Logo (Optional)",
+        btn_rm_logo: "Remove",
         lbl_color: "Accent Color",
         sec_parties: "From & Bill To",
         lbl_from_name: "Your Name / Studio",
@@ -873,6 +877,7 @@ Payment due within 14 days via Wise / Bank Transfer / Fiverr.</textarea>
         lbl_date: "Düzenleme Tarihi",
         lbl_due: "Vade Tarihi",
         lbl_logo: "Logo (İsteğe Bağlı)",
+        btn_rm_logo: "Sil",
         lbl_color: "Marka Rengi",
         sec_parties: "Gönderen & Müşteri",
         lbl_from_name: "Adınız / Stüdyo",
@@ -1119,9 +1124,19 @@ Payment due within 14 days via Wise / Bank Transfer / Fiverr.</textarea>
       reader.onload = () => {
         $("pvLogo").src = reader.result;
         $("pvLogo").style.display = "block";
+        $("btnRemoveLogo").style.display = "inline-flex";
         try { localStorage.setItem(LOGO_KEY, reader.result); } catch {}
       };
       reader.readAsDataURL(file);
+    });
+
+    $("btnRemoveLogo").addEventListener("click", () => {
+      $("pvLogo").removeAttribute("src");
+      $("pvLogo").style.display = "none";
+      $("logoFile").value = "";
+      $("btnRemoveLogo").style.display = "none";
+      try { localStorage.removeItem(LOGO_KEY); } catch {}
+      toast(lang === "tr" ? "Logo kaldırıldı." : "Logo removed.");
     });
 
     document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => applyLang(b.dataset.lang)));
@@ -1290,6 +1305,7 @@ Payment due within 14 days via Wise / Bank Transfer / Fiverr.</textarea>
     if (savedLogo) {
       $("pvLogo").src = savedLogo;
       $("pvLogo").style.display = "block";
+      $("btnRemoveLogo").style.display = "inline-flex";
     }
     renderItemsEditor();
     renderPreview();
