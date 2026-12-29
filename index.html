@@ -1,1315 +1,444 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="light dark" />
-  <title>InvoiceSnap Web — 60-Second Local Invoice &amp; Quote Studio</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%231d4ed8%22%2F%3E%3Cpath%20d%3D%22M18%2012h28v40l-7-4-7%204-7-4-7%204V12zm7%2012h14v4H25v-4zm0%208h14v4H25v-4zm0%208h9v4h-9v-4z%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E" />
-  <meta name="description" content="Create clean PDF invoices and quotes in 60 seconds. 100% local in your browser — no login, no monthly subscription." />
-  <style>
-    :root {
-      --bg-light: #f1f5f9;
-      --bg-dark: #0b1120;
-      --surface-light: #ffffff;
-      --surface-dark: #111827;
-      --surface-2-light: #f8fafc;
-      --surface-2-dark: #1e293b;
-      --text-light: #0f172a;
-      --text-dark: #f1f5f9;
-      --muted-light: #475569;
-      --muted-dark: #94a3b8;
-      --border-light: #dbe3ee;
-      --border-dark: #263244;
-      --brand: #2563eb;
-      --brand-dark: #1d4ed8;
-      --ok: #059669;
-      --warn: #d97706;
-      --danger: #dc2626;
-
-      --bg: var(--bg-light);
-      --surface: var(--surface-light);
-      --surface-2: var(--surface-2-light);
-      --text: var(--text-light);
-      --muted: var(--muted-light);
-      --border: var(--border-light);
-
-      color-scheme: light dark;
-      accent-color: var(--brand);
-      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: var(--bg-dark);
-        --surface: var(--surface-dark);
-        --surface-2: var(--surface-2-dark);
-        --text: var(--text-dark);
-        --muted: var(--muted-dark);
-        --border: var(--border-dark);
-      }
-    }
-
-    @supports (color: light-dark(white, black)) {
-      :root {
-        --bg: light-dark(var(--bg-light), var(--bg-dark));
-        --surface: light-dark(var(--surface-light), var(--surface-dark));
-        --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
-        --text: light-dark(var(--text-light), var(--text-dark));
-        --muted: light-dark(var(--muted-light), var(--muted-dark));
-        --border: light-dark(var(--border-light), var(--border-dark));
-      }
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-    html { scrollbar-gutter: stable; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      min-block-size: 100dvb;
-      line-height: 1.45;
-    }
-
-    /* Topbar */
-    .topbar {
-      position: sticky;
-      inset-block-start: 0;
-      z-index: 30;
-      background: var(--surface);
-      border-block-end: 1px solid var(--border);
-      padding: 0.75rem 1.25rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: safe center;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-    }
-    .logo-badge {
-      inline-size: 34px;
-      block-size: 34px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, var(--brand), #1e3a8a);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 0.95rem;
-    }
-    .brand-title { font-weight: 800; font-size: 1.02rem; letter-spacing: -0.02em; }
-    .privacy-pill {
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 0.22rem 0.6rem;
-      border-radius: 999px;
-      background: color-mix(in srgb, #10b981 14%, transparent);
-      color: light-dark(#047857, #34d399);
-    }
-    .top-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 700;
-      font-size: 0.84rem;
-      padding: 0.52rem 0.9rem;
-      border-radius: 9px;
-      cursor: pointer;
-      transition: transform 120ms ease, border-color 120ms ease, opacity 120ms ease;
-    }
-    .btn:hover { border-color: var(--brand); }
-    .btn:active { transform: translateY(1px); }
-    .btn-primary {
-      background: var(--brand);
-      border-color: var(--brand);
-      color: #fff;
-    }
-    .btn-primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
-    .btn-pro {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      border-color: transparent;
-      color: #fff;
-    }
-    .btn-danger {
-      color: var(--danger);
-      border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
-    }
-    .btn-sm { padding: 0.34rem 0.65rem; font-size: 0.78rem; }
-
-    .seg {
-      display: inline-flex;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 2px;
-      gap: 2px;
-    }
-    .seg button {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font-weight: 700;
-      font-size: 0.78rem;
-      padding: 0.32rem 0.65rem;
-      border-radius: 7px;
-      cursor: pointer;
-    }
-    .seg button.active {
-      background: var(--brand);
-      color: #fff;
-    }
-
-    /* Main Workspace Layout */
-    .workspace {
-      max-inline-size: 1420px;
-      margin-inline: auto;
-      padding: 1.25rem;
-      display: grid;
-      grid-template-columns: minmax(340px, 500px) minmax(0, 1fr);
-      gap: 1.25rem;
-      align-items: start;
-    }
-    @media (max-width: 1020px) {
-      .workspace { grid-template-columns: 1fr; }
-    }
-
-    /* Editor Panel */
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.15rem;
-      display: grid;
-      gap: 1rem;
-    }
-    .panel-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.4rem;
-      background: var(--surface-2);
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-    .panel-tab {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font-weight: 700;
-      font-size: 0.85rem;
-      padding: 0.5rem;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    .panel-tab.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-    }
-
-    .section-title {
-      margin: 0 0 0.55rem;
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      font-weight: 800;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.65rem;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 0.65rem;
-    }
-    label.field {
-      display: grid;
-      gap: 0.25rem;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    input, select, textarea {
-      inline-size: 100%;
-      font: inherit;
-      font-size: 0.88rem;
-      color: var(--text);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.48rem 0.65rem;
-    }
-    textarea { resize: vertical; min-block-size: 62px; }
-    input:focus, select:focus, textarea:focus {
-      outline: 2px solid color-mix(in srgb, var(--brand) 45%, transparent);
-      border-color: var(--brand);
-    }
-
-    /* Line Items */
-    .items-list { display: grid; gap: 0.55rem; }
-    .item-row {
-      display: grid;
-      grid-template-columns: 1fr 64px 92px 32px;
-      gap: 0.4rem;
-      align-items: center;
-    }
-    .icon-del {
-      inline-size: 32px;
-      block-size: 34px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--danger);
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .swatches {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-      align-items: center;
-    }
-    .swatch {
-      inline-size: 26px;
-      block-size: 26px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      cursor: pointer;
-    }
-    .swatch.active {
-      border-color: var(--text);
-      transform: scale(1.1);
-    }
-
-    /* Saved Tracker */
-    .kpi-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.65rem;
-    }
-    .kpi {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.75rem;
-    }
-    .kpi small { color: var(--muted); font-size: 0.76rem; font-weight: 700; display: block; }
-    .kpi strong { font-size: 1.2rem; display: block; margin-block-start: 0.15rem; }
-    .saved-list { display: grid; gap: 0.55rem; max-block-size: 560px; overflow-y: auto; }
-    .saved-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.75rem;
-      display: grid;
-      gap: 0.45rem;
-    }
-    .saved-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      font-weight: 700;
-      font-size: 0.88rem;
-    }
-    .saved-meta {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.4rem;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-    .status-pill {
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 0.18rem 0.55rem;
-      border-radius: 999px;
-      border: 0;
-      cursor: pointer;
-    }
-    .st-Draft { background: #e2e8f0; color: #334155; }
-    .st-Sent { background: #dbeafe; color: #1d4ed8; }
-    .st-Paid { background: #d1fae5; color: #047857; }
-    .st-Overdue { background: #fee2e2; color: #b91c1c; }
-
-    /* Live A4 Paper Preview (always crisp light paper!) */
-    .preview-shell {
-      display: grid;
-      justify-items: center;
-      gap: 0.85rem;
-    }
-    .paper {
-      color-scheme: light;
-      background: #ffffff;
-      color: #0f172a;
-      inline-size: 100%;
-      max-inline-size: 794px;
-      min-block-size: 980px;
-      border-radius: 12px;
-      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.12);
-      border: 1px solid #e2e8f0;
-      padding: clamp(1.5rem, 4vw, 3rem);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 2rem;
-    }
-    .paper-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 1.5rem;
-      padding-block-end: 1.5rem;
-      border-block-end: 3px solid var(--brand);
-    }
-    .paper-logo {
-      max-inline-size: 150px;
-      max-block-size: 56px;
-      object-fit: contain;
-      margin-block-end: 0.65rem;
-      display: block;
-    }
-    .paper-from h2 { margin: 0 0 0.25rem; font-size: 1.35rem; color: #0f172a; }
-    .paper-from p, .paper-to p {
-      margin: 0;
-      font-size: 0.86rem;
-      color: #475569;
-      white-space: pre-line;
-    }
-    .paper-doc { text-align: end; }
-    .paper-doc-type {
-      font-size: 1.85rem;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      color: var(--brand);
-      text-transform: uppercase;
-      line-height: 1.05;
-    }
-    .paper-meta {
-      margin-block-start: 0.7rem;
-      display: grid;
-      gap: 0.25rem;
-      font-size: 0.85rem;
-      color: #334155;
-    }
-    .paper-meta b { color: #0f172a; }
-
-    .paper-bill {
-      display: flex;
-      justify-content: space-between;
-      gap: 1.5rem;
-      margin-block: 1.4rem;
-    }
-    .paper-label {
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #64748b;
-      margin-block-end: 0.35rem;
-    }
-    .paper-to h3 { margin: 0 0 0.25rem; font-size: 1.05rem; color: #0f172a; }
-
-    .inv-table {
-      inline-size: 100%;
-      border-collapse: collapse;
-      margin-block: 0.75rem 1.25rem;
-      font-size: 0.88rem;
-    }
-    .inv-table th {
-      text-align: start;
-      padding: 0.65rem 0.75rem;
-      background: #f8fafc;
-      border-block: 1px solid #cbd5e1;
-      color: #334155;
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    .inv-table td {
-      padding: 0.72rem 0.75rem;
-      border-block-end: 1px solid #e2e8f0;
-      color: #0f172a;
-      vertical-align: top;
-    }
-    .inv-table .num { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
-
-    .totals-wrap {
-      display: flex;
-      justify-content: flex-end;
-      margin-block-start: 0.5rem;
-    }
-    .totals-box {
-      inline-size: min(300px, 100%);
-      display: grid;
-      gap: 0.45rem;
-      font-size: 0.9rem;
-    }
-    .tot-row {
-      display: flex;
-      justify-content: space-between;
-      color: #475569;
-      font-variant-numeric: tabular-nums;
-    }
-    .tot-grand {
-      margin-block-start: 0.35rem;
-      padding-block-start: 0.65rem;
-      border-block-start: 2px solid var(--brand);
-      font-size: 1.15rem;
-      font-weight: 900;
-      color: #0f172a;
-    }
-    .paper-notes {
-      margin-block-start: 1.75rem;
-      padding: 0.95rem 1.1rem;
-      background: #f8fafc;
-      border-inline-start: 3px solid var(--brand);
-      border-radius: 6px;
-      font-size: 0.84rem;
-      color: #334155;
-      white-space: pre-line;
-    }
-    .paper-footer {
-      padding-block-start: 1rem;
-      border-block-start: 1px solid #e2e8f0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.76rem;
-      color: #94a3b8;
-    }
-
-    /* Native Modal Dialog */
-    dialog {
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      background: var(--surface);
-      color: var(--text);
-      padding: 1.5rem;
-      inline-size: min(460px, 100% - 2rem);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-    }
-    dialog::backdrop { background: rgba(2, 6, 23, 0.65); backdrop-filter: blur(4px); }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-block-end: 0.75rem; }
-    .modal-head h3 { margin: 0; font-size: 1.15rem; }
-    .pro-list { margin: 0.75rem 0 1rem; padding-inline-start: 1.2rem; font-size: 0.88rem; color: var(--muted); display: grid; gap: 0.35rem; }
-    .toast {
-      position: fixed;
-      inset-block-end: 1.25rem;
-      inset-inline-end: 1.25rem;
-      background: #0f172a;
-      color: #fff;
-      padding: 0.7rem 1rem;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 180ms ease;
-      z-index: 60;
-    }
-    .toast.show { opacity: 1; }
-
-    /* Clean Vector A4 Print / PDF Output */
-    @media print {
-      @page { size: A4; margin: 12mm; }
-      body { background: #fff !important; }
-      .topbar, .panel, .no-print, .toast, dialog { display: none !important; }
-      .workspace { display: block; padding: 0; max-inline-size: none; }
-      .paper {
-        box-shadow: none !important;
-        border: 0 !important;
-        border-radius: 0 !important;
-        padding: 0 !important;
-        max-inline-size: none !important;
-        min-block-size: auto !important;
-      }
-    }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>InvoiceSnap — Freelancer Invoice &amp; Quote Studio</title>
+  <link rel="icon" type="image/png" href="icons/icon-48.png">
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand-group">
-      <div class="logo-badge">IS</div>
-      <div>
-        <div class="brand-title">InvoiceSnap Web</div>
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand-group">
+        <img src="icons/icon-48.png" alt="InvoiceSnap" class="brand-icon" width="32" height="32">
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <span class="brand-name">InvoiceSnap</span>
+            <span id="proStatusBadge" class="status-badge">Free</span>
+          </div>
+          <span class="brand-tagline" data-i18n="appTagline">Local Invoice &amp; Quote Studio</span>
+        </div>
       </div>
-      <span class="privacy-pill" data-i18n="local_badge">100% Local · No Login</span>
-    </div>
 
-    <div class="top-actions">
-      <div class="seg" role="group" aria-label="Language">
-        <button type="button" class="active" data-lang="en">EN</button>
-        <button type="button" data-lang="tr">TR</button>
+      <nav class="tab-bar" role="tablist" aria-label="Workspace Views">
+        <button id="tabBtnEditor" type="button" class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="panelEditor">
+          <span data-i18n="tabEditor">Invoice &amp; Quote Editor</span>
+        </button>
+        <button id="tabBtnLedger" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panelLedger">
+          <span data-i18n="tabLedger">Client &amp; Payment Ledger</span>
+          <span class="pro-mini-pill" data-i18n="proPill">PRO</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="btnLangToggle" type="button" class="btn btn-icon-text" data-i18n-title="btnLangTooltip" title="Switch language">EN</button>
+        <button id="btnThemeToggle" type="button" class="btn btn-icon-text" data-i18n-title="btnThemeTooltip" title="Switch theme">☀</button>
+        <button id="btnOpenPro" type="button" class="btn btn-pro" data-i18n="btnUpgradePro">Pro — $15</button>
+        <button id="btnOpenSettings" type="button" class="btn btn-secondary" data-i18n="btnSettings">Settings</button>
       </div>
-      <button type="button" class="btn" id="btnSave" data-i18n="btn_save">Save to Tracker</button>
-      <button type="button" class="btn btn-primary" id="btnPdf" data-i18n="btn_pdf">Download PDF</button>
-      <button type="button" class="btn btn-pro" id="btnPro">★ Pro</button>
     </div>
   </header>
 
-  <main class="workspace">
-    <!-- Left Panel: Editor / Saved Tracker -->
-    <section class="panel" aria-label="Invoice Controls">
-      <div class="panel-tabs">
-        <button type="button" class="panel-tab active" data-tab="editor" data-i18n="tab_editor">Editor</button>
-        <button type="button" class="panel-tab" data-tab="tracker" id="tabTrackerBtn">Tracker (0)</button>
+  <main class="app-main">
+    <!-- TAB 1: INVOICE & QUOTE EDITOR -->
+    <section id="panelEditor" class="workspace-panel" role="tabpanel" aria-labelledby="tabBtnEditor">
+      <div class="editor-toolbar no-print">
+        <div class="segmented-control" role="group" aria-label="Document Type">
+          <button id="btnTypeInvoice" type="button" class="seg-btn is-active" aria-pressed="true" data-i18n="docTypeInvoice">Invoice</button>
+          <button id="btnTypeQuote" type="button" class="seg-btn" aria-pressed="false" data-i18n="docTypeQuote">Quote</button>
+        </div>
+
+        <div class="toolbar-actions">
+          <button id="btnLoadSample" type="button" class="btn btn-secondary" data-i18n="btnLoadSample">Load Sample Invoice</button>
+          <button id="btnNewDocument" type="button" class="btn btn-secondary" data-i18n="btnNewDoc">New Document</button>
+          <button id="btnSaveToLedger" type="button" class="btn btn-secondary">
+            <span data-i18n="btnSaveLedger">Save to Ledger</span>
+            <span class="pro-mini-pill" data-i18n="proPill">PRO</span>
+          </button>
+          <button id="btnPrintPdf" type="button" class="btn btn-primary">
+            <span data-i18n="btnPrintPdf">Print / Save PDF</span>
+            <span id="printPdfQuota" class="btn-quota-badge"></span>
+          </button>
+        </div>
       </div>
 
-      <!-- Editor View -->
-      <div id="viewEditor" style="display:grid; gap:1rem;">
-        <div>
-          <p class="section-title" data-i18n="sec_doc">Document &amp; Branding</p>
-          <div class="grid-3">
-            <label class="field">
-              <span data-i18n="lbl_type">Type</span>
-              <select id="docType">
-                <option value="invoice">Invoice</option>
-                <option value="quote">Quote</option>
-              </select>
-            </label>
-            <label class="field">
-              <span data-i18n="lbl_currency">Currency</span>
-              <select id="currency">
-                <option value="USD">USD ($)</option>
-                <option value="EUR">EUR (€)</option>
-                <option value="TRY">TRY (₺)</option>
-                <option value="GBP">GBP (£)</option>
-              </select>
-            </label>
-            <label class="field">
-              <span data-i18n="lbl_number">Number</span>
-              <input id="invNumber" value="INV-2026-001" />
-            </label>
-          </div>
-          <div class="grid-2" style="margin-block-start:0.65rem;">
-            <label class="field">
-              <span data-i18n="lbl_date">Issue Date</span>
-              <input type="date" id="issueDate" />
-            </label>
-            <label class="field">
-              <span data-i18n="lbl_due">Due Date</span>
-              <input type="date" id="dueDate" />
-            </label>
-          </div>
-          <div class="grid-2" style="margin-block-start:0.65rem; align-items:end;">
-            <div class="field" style="display:grid; gap:0.25rem;">
-              <span style="font-size:0.8rem; font-weight:600; color:var(--muted);" data-i18n="lbl_logo">Logo (Optional)</span>
-              <div style="display:flex; gap:0.4rem; align-items:center;">
-                <input type="file" id="logoFile" accept="image/*" style="min-inline-size:0; flex:1;" />
-                <button type="button" class="btn btn-sm btn-danger" id="btnRemoveLogo" style="display:none; flex-shrink:0;" title="Remove Logo" data-i18n="btn_rm_logo">Remove</button>
+      <div class="editor-split">
+        <!-- LEFT COLUMN: STRUCTURED FORM -->
+        <div class="editor-form-col no-print">
+          <!-- Card 1: Document Details & Branding -->
+          <section class="card">
+            <h2 class="card-title" data-i18n="sectionDocDetails">Document Details</h2>
+            <div class="field-grid-2">
+              <div class="field">
+                <label class="field-label" for="inputInvoiceNumber" data-i18n="labelDocNumber">Invoice / Quote #</label>
+                <input id="inputInvoiceNumber" type="text" class="field-input" autocomplete="off">
+              </div>
+              <div class="field">
+                <label class="field-label" for="selectCurrency" data-i18n="labelCurrency">Currency</label>
+                <select id="selectCurrency" class="field-input">
+                  <option value="USD">USD $</option>
+                  <option value="EUR">EUR €</option>
+                  <option value="GBP">GBP £</option>
+                  <option value="TRY">TRY ₺</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="inputIssueDate" data-i18n="labelIssueDate">Issue Date</label>
+                <input id="inputIssueDate" type="date" class="field-input">
+              </div>
+              <div class="field">
+                <label class="field-label" for="inputDueDate" data-i18n="labelDueDate">Due Date</label>
+                <input id="inputDueDate" type="date" class="field-input">
               </div>
             </div>
-            <div>
-              <span style="font-size:0.8rem; font-weight:600; color:var(--muted); display:block; margin-block-end:0.35rem;" data-i18n="lbl_color">Accent Color</span>
-              <div class="swatches" id="swatches">
-                <button type="button" class="swatch active" data-color="#2563eb" style="background:#2563eb" aria-label="Blue"></button>
-                <button type="button" class="swatch" data-color="#059669" style="background:#059669" aria-label="Emerald"></button>
-                <button type="button" class="swatch" data-color="#7c3aed" style="background:#7c3aed" aria-label="Purple"></button>
-                <button type="button" class="swatch" data-color="#dc2626" style="background:#dc2626" aria-label="Crimson"></button>
-                <button type="button" class="swatch" data-color="#0f172a" style="background:#0f172a" aria-label="Slate"></button>
+
+            <div id="proBrandingControls" class="branding-row">
+              <div class="branding-col">
+                <span class="field-label" data-i18n="labelBrandLogo">Business Logo (PRO)</span>
+                <div class="logo-controls">
+                  <button id="btnUploadLogo" type="button" class="btn btn-sm btn-secondary" data-i18n="btnUploadLogo">Upload Logo</button>
+                  <input id="inputLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+                  <button id="btnRemoveLogo" type="button" class="btn btn-sm btn-danger-ghost" data-i18n="btnRemoveLogo" hidden>Remove</button>
+                  <span id="logoFileName" class="muted-hint" data-i18n="logoNone">No logo uploaded</span>
+                </div>
+              </div>
+              <div class="branding-col">
+                <span class="field-label" data-i18n="labelBrandAccent">Brand Accent (PRO)</span>
+                <div class="accent-swatches" role="group" aria-label="Brand Accent Color">
+                  <button id="btnAccentNavy" type="button" class="swatch-btn is-active" data-accent="navy" aria-pressed="true">
+                    <span class="swatch-dot swatch-navy"></span>
+                    <span data-i18n="accentNavy">Navy</span>
+                  </button>
+                  <button id="btnAccentEmerald" type="button" class="swatch-btn" data-accent="emerald" aria-pressed="false">
+                    <span class="swatch-dot swatch-emerald"></span>
+                    <span data-i18n="accentEmerald">Emerald</span>
+                  </button>
+                  <button id="btnAccentSlate" type="button" class="swatch-btn" data-accent="slate" aria-pressed="false">
+                    <span class="swatch-dot swatch-slate"></span>
+                    <span data-i18n="accentSlate">Slate</span>
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
+          </section>
+
+          <!-- Card 2: Your Business -->
+          <section class="card">
+            <h2 class="card-title" data-i18n="sectionBusiness">Your Business (From)</h2>
+            <div class="field-grid-2">
+              <div class="field field-span-2">
+                <label class="field-label" for="inputBizName" data-i18n="labelBizName">Business or Your Name</label>
+                <input id="inputBizName" type="text" class="field-input" data-i18n-placeholder="phBizName" placeholder="Studio North LLC">
+              </div>
+              <div class="field">
+                <label class="field-label" for="inputBizEmail" data-i18n="labelBizEmail">Email</label>
+                <input id="inputBizEmail" type="email" class="field-input" data-i18n-placeholder="phBizEmail" placeholder="billing@studionorth.co">
+              </div>
+              <div class="field">
+                <label class="field-label" for="inputBizTaxId" data-i18n="labelBizTaxId">Tax / VAT ID</label>
+                <input id="inputBizTaxId" type="text" class="field-input" data-i18n-placeholder="phBizTaxId" placeholder="US-84-2910482">
+              </div>
+              <div class="field field-span-2">
+                <label class="field-label" for="inputBizAddress" data-i18n="labelBizAddress">Address</label>
+                <textarea id="inputBizAddress" class="field-input field-textarea" rows="2" data-i18n-placeholder="phBizAddress"></textarea>
+              </div>
+              <div class="field field-span-2">
+                <label class="field-label" for="inputBizPayment" data-i18n="labelBizPayment">IBAN / Payment Instructions</label>
+                <textarea id="inputBizPayment" class="field-input field-textarea" rows="2" data-i18n-placeholder="phBizPayment"></textarea>
+              </div>
+            </div>
+          </section>
+
+          <!-- Card 3: Client -->
+          <section class="card">
+            <div class="card-head-row">
+              <h2 class="card-title" data-i18n="sectionClient">Client (Bill To)</h2>
+              <div class="client-quick-bar">
+                <select id="selectSavedClient" class="field-input field-input-sm" aria-label="Saved Clients">
+                  <option value="" data-i18n="savedClientDefault">Load saved client (PRO)...</option>
+                </select>
+                <button id="btnSaveClient" type="button" class="btn btn-sm btn-secondary" data-i18n="btnSaveClient">Save Client</button>
+              </div>
+            </div>
+            <div class="field-grid-2">
+              <div class="field">
+                <label class="field-label" for="inputClientName" data-i18n="labelClientName">Client Name / Company</label>
+                <input id="inputClientName" type="text" class="field-input" data-i18n-placeholder="phClientName" placeholder="Acme Digital Inc.">
+              </div>
+              <div class="field">
+                <label class="field-label" for="inputClientEmail" data-i18n="labelClientEmail">Client Email</label>
+                <input id="inputClientEmail" type="email" class="field-input" data-i18n-placeholder="phClientEmail" placeholder="accounts@acmedigital.io">
+              </div>
+              <div class="field field-span-2">
+                <label class="field-label" for="inputClientAddress" data-i18n="labelClientAddress">Client Address</label>
+                <textarea id="inputClientAddress" class="field-input field-textarea" rows="2" data-i18n-placeholder="phClientAddress"></textarea>
+              </div>
+            </div>
+          </section>
+
+          <!-- Card 4: Line Items -->
+          <section class="card">
+            <div class="card-head-row">
+              <h2 class="card-title" data-i18n="sectionItems">Line Items</h2>
+              <button id="btnAddLineItem" type="button" class="btn btn-sm btn-secondary">
+                <span data-i18n="btnAddItem">+ Add Item</span>
+                <span id="lineItemsQuota" class="btn-quota-muted"></span>
+              </button>
+            </div>
+            <div class="line-items-header">
+              <span data-i18n="colDesc">Description</span>
+              <span class="num-col" data-i18n="colQty">Qty</span>
+              <span class="num-col" data-i18n="colRate">Rate</span>
+              <span class="num-col" data-i18n="colTotal">Amount</span>
+              <span></span>
+            </div>
+            <div id="lineItemsContainer" class="line-items-list"></div>
+          </section>
+
+          <!-- Card 5: Tax, Discount & Notes -->
+          <section class="card">
+            <h2 class="card-title" data-i18n="sectionTotalsNotes">Tax, Discount &amp; Notes</h2>
+            <div class="field-grid-2">
+              <div class="field">
+                <label class="field-label" for="inputTaxRate" data-i18n="labelTaxRate">Tax (%)</label>
+                <input id="inputTaxRate" type="number" class="field-input" min="0" max="100" step="0.5" value="0">
+              </div>
+              <div class="field">
+                <label class="field-label" for="inputDiscountRate" data-i18n="labelDiscountRate">Discount (%)</label>
+                <input id="inputDiscountRate" type="number" class="field-input" min="0" max="100" step="0.5" value="0">
+              </div>
+              <div class="field field-span-2">
+                <label class="field-label" for="inputNotes" data-i18n="labelNotes">Notes &amp; Terms</label>
+                <textarea id="inputNotes" class="field-input field-textarea" rows="3" data-i18n-placeholder="phNotes"></textarea>
+              </div>
+            </div>
+          </section>
         </div>
 
-        <div>
-          <p class="section-title" data-i18n="sec_parties">From &amp; Bill To</p>
-          <div class="grid-2">
-            <label class="field">
-              <span data-i18n="lbl_from_name">Your Name / Studio</span>
-              <input id="fromName" value="Alpovic Studios" />
-            </label>
-            <label class="field">
-              <span data-i18n="lbl_to_name">Client Name / Company</span>
-              <input id="toName" value="Acme Digital LLC" />
-            </label>
+        <!-- RIGHT COLUMN: LIVE PAPER PREVIEW -->
+        <div class="editor-preview-col">
+          <div class="preview-chrome no-print">
+            <span id="previewLiveBadge" class="preview-label" data-i18n="previewLiveLabel">Live A4 Paper Preview</span>
+            <span id="previewTotalChip" class="preview-total-chip">$0.00</span>
           </div>
-          <div class="grid-2" style="margin-block-start:0.65rem;">
-            <label class="field">
-              <span data-i18n="lbl_from_info">Your Details (Email / Tax ID)</span>
-              <textarea id="fromInfo">ortelmehmetalp@gmail.com
-Antalya, Turkey</textarea>
-            </label>
-            <label class="field">
-              <span data-i18n="lbl_to_info">Client Details</span>
-              <textarea id="toInfo">billing@acmedigital.com
-San Francisco, CA</textarea>
-            </label>
+          <div class="paper-stage">
+            <article id="invoicePaper" class="invoice-paper" aria-label="Document Preview"></article>
           </div>
         </div>
-
-        <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-block-end:0.5rem;">
-            <p class="section-title" style="margin:0;" data-i18n="sec_items">Line Items</p>
-            <button type="button" class="btn btn-sm" id="btnAddItem" data-i18n="btn_add_item">+ Add Item</button>
-          </div>
-          <div class="items-list" id="itemsList"></div>
-        </div>
-
-        <div class="grid-2">
-          <label class="field">
-            <span data-i18n="lbl_tax">Tax / VAT (%)</span>
-            <input type="number" id="taxRate" min="0" max="100" step="0.5" value="0" />
-          </label>
-          <label class="field">
-            <span data-i18n="lbl_discount">Discount (%)</span>
-            <input type="number" id="discountRate" min="0" max="100" step="0.5" value="0" />
-          </label>
-        </div>
-
-        <label class="field">
-          <span data-i18n="lbl_notes">Payment Instructions / IBAN / Notes</span>
-          <textarea id="notes">Thank you for your business!
-Payment due within 14 days via Wise / Bank Transfer / Fiverr.</textarea>
-        </label>
-      </div>
-
-      <!-- Tracker View -->
-      <div id="viewTracker" style="display:none; gap:0.9rem;">
-        <div class="kpi-row">
-          <div class="kpi">
-            <small data-i18n="kpi_paid">Paid Total</small>
-            <strong id="kpiPaid" style="color:var(--ok);">$0.00</strong>
-          </div>
-          <div class="kpi">
-            <small data-i18n="kpi_pending">Pending / Sent</small>
-            <strong id="kpiPending" style="color:var(--warn);">$0.00</strong>
-          </div>
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-          <small style="color:var(--muted);" id="trackerLimitInfo"></small>
-          <button type="button" class="btn btn-sm" id="btnExportCsv" data-i18n="btn_csv">Export CSV (Pro)</button>
-        </div>
-        <div class="saved-list" id="savedList"></div>
       </div>
     </section>
 
-    <!-- Right Panel: Live A4 Preview -->
-    <section class="preview-shell" aria-label="Invoice Preview">
-      <article class="paper" id="paper">
-        <div>
-          <div class="paper-header">
-            <div class="paper-from">
-              <img id="pvLogo" class="paper-logo" alt="Business Logo" style="display:none;" />
-              <h2 id="pvFromName">Alpovic Studios</h2>
-              <p id="pvFromInfo"></p>
-            </div>
-            <div class="paper-doc">
-              <div class="paper-doc-type" id="pvDocType">INVOICE</div>
-              <div class="paper-meta">
-                <div><span data-i18n="pv_no">No:</span> <b id="pvNumber"></b></div>
-                <div><span data-i18n="pv_date">Date:</span> <b id="pvIssueDate"></b></div>
-                <div><span data-i18n="pv_due">Due:</span> <b id="pvDueDate"></b></div>
-              </div>
-            </div>
+    <!-- TAB 2: CLIENT & PAYMENT LEDGER (PRO) -->
+    <section id="panelLedger" class="workspace-panel no-print" role="tabpanel" aria-labelledby="tabBtnLedger" hidden>
+      <!-- Pro Gate Card (visible when Free) -->
+      <div id="ledgerProGate" class="pro-gate-card">
+        <div class="pro-gate-badge">PRO — $15</div>
+        <h2 class="pro-gate-title" data-i18n="ledgerGateTitle">Client &amp; Payment Ledger</h2>
+        <p class="pro-gate-subtitle" data-i18n="ledgerGateSubtitle">
+          Track every invoice you send, spot overdue payments automatically, reuse client profiles in 1 click, and export formula-safe accounting CSV files.
+        </p>
+        <ul class="pro-feature-grid">
+          <li data-i18n="ledgerGateFeature1">4 Live Payment KPIs (Total Billed, Collected, Pending, Overdue)</li>
+          <li data-i18n="ledgerGateFeature2">Automatic Overdue Detection &amp; 1-Click Paid Toggle</li>
+          <li data-i18n="ledgerGateFeature3">Reusable Client Directory + Custom Logo &amp; 3 Brand Accents</li>
+          <li data-i18n="ledgerGateFeature4">RFC-4180 &amp; Formula-Safe Accounting CSV Export</li>
+        </ul>
+        <button id="btnLedgerUnlock" type="button" class="btn btn-primary btn-lg" data-i18n="ledgerGateCta">Unlock Pro — $15 Lifetime</button>
+      </div>
+
+      <!-- Full Ledger Workspace (visible when Pro Active) -->
+      <div id="ledgerWorkspace" class="ledger-workspace" hidden>
+        <!-- 4 Symmetrical KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label" data-i18n="kpiTotalBilled">Total Billed</span>
+            <strong id="kpiTotalBilled" class="kpi-value">$0.00</strong>
+            <span id="kpiTotalCount" class="kpi-sub">0 docs</span>
           </div>
-
-          <div class="paper-bill">
-            <div class="paper-to">
-              <div class="paper-label" data-i18n="pv_billto">Bill To</div>
-              <h3 id="pvToName"></h3>
-              <p id="pvToInfo"></p>
-            </div>
+          <div class="kpi-card kpi-paid">
+            <span class="kpi-label" data-i18n="kpiCollected">Collected</span>
+            <strong id="kpiCollected" class="kpi-value">$0.00</strong>
+            <span id="kpiCollectedCount" class="kpi-sub">0 docs</span>
           </div>
-
-          <table class="inv-table">
-            <thead>
-              <tr>
-                <th data-i18n="th_desc">Description</th>
-                <th class="num" style="inline-size:70px;" data-i18n="th_qty">Qty</th>
-                <th class="num" style="inline-size:120px;" data-i18n="th_rate">Rate</th>
-                <th class="num" style="inline-size:130px;" data-i18n="th_amount">Amount</th>
-              </tr>
-            </thead>
-            <tbody id="pvItems"></tbody>
-          </table>
-
-          <div class="totals-wrap">
-            <div class="totals-box">
-              <div class="tot-row"><span data-i18n="tot_sub">Subtotal</span><span id="pvSub"></span></div>
-              <div class="tot-row" id="rowDiscount" style="display:none;"><span id="pvDiscLbl">Discount</span><span id="pvDisc"></span></div>
-              <div class="tot-row" id="rowTax" style="display:none;"><span id="pvTaxLbl">Tax</span><span id="pvTax"></span></div>
-              <div class="tot-row tot-grand"><span data-i18n="tot_grand">Total Due</span><span id="pvGrand"></span></div>
-            </div>
+          <div class="kpi-card kpi-pending">
+            <span class="kpi-label" data-i18n="kpiPending">Pending</span>
+            <strong id="kpiPending" class="kpi-value">$0.00</strong>
+            <span id="kpiPendingCount" class="kpi-sub">0 docs</span>
           </div>
-
-          <div class="paper-notes" id="pvNotes"></div>
+          <div class="kpi-card kpi-overdue">
+            <span class="kpi-label" data-i18n="kpiOverdue">Overdue</span>
+            <strong id="kpiOverdue" class="kpi-value">$0.00</strong>
+            <span id="kpiOverdueCount" class="kpi-sub">0 docs</span>
+          </div>
         </div>
 
-        <div class="paper-footer">
-          <span id="pvWatermark">Created with InvoiceSnap Web — Remove watermark with Pro</span>
-          <span id="pvFooterNum"></span>
+        <!-- Filter Bar + Export CSV -->
+        <div class="ledger-toolbar">
+          <div class="filter-pills" role="group" aria-label="Status Filter">
+            <button id="filterAll" type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true" data-i18n="filterAll">All</button>
+            <button id="filterPaid" type="button" class="filter-pill" data-filter="paid" aria-pressed="false" data-i18n="filterPaid">Paid</button>
+            <button id="filterPending" type="button" class="filter-pill" data-filter="pending" aria-pressed="false" data-i18n="filterPending">Pending</button>
+            <button id="filterOverdue" type="button" class="filter-pill" data-filter="overdue" aria-pressed="false" data-i18n="filterOverdue">Overdue</button>
+          </div>
+          <button id="btnExportCsv" type="button" class="btn btn-primary" data-i18n="btnExportCsv">Export Accounting CSV</button>
         </div>
-      </article>
+
+        <!-- Payment Tracker Table -->
+        <section class="card table-card">
+          <div class="table-scroll">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th data-i18n="thNumber">Document #</th>
+                  <th data-i18n="thClient">Client</th>
+                  <th data-i18n="thIssued">Issued</th>
+                  <th data-i18n="thDue">Due</th>
+                  <th class="num-col" data-i18n="thTotal">Total</th>
+                  <th data-i18n="thStatus">Status</th>
+                  <th class="actions-col" data-i18n="thActions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerTableBody"></tbody>
+            </table>
+          </div>
+          <p id="ledgerEmptyState" class="empty-state" data-i18n="ledgerEmpty"></p>
+        </section>
+
+        <!-- Saved Client Directory -->
+        <section class="card">
+          <div class="card-head-row">
+            <h2 class="card-title" data-i18n="sectionClientDir">Saved Client Directory</h2>
+            <span class="muted-hint" data-i18n="clientDirHint">Click any client to populate the Editor.</span>
+          </div>
+          <div id="clientDirectoryList" class="client-grid"></div>
+          <p id="clientDirectoryEmpty" class="empty-state" data-i18n="clientDirEmpty"></p>
+        </section>
+      </div>
     </section>
   </main>
 
-  <!-- Gumroad Pro License Modal -->
-  <dialog id="proDialog">
-    <div class="modal-head">
-      <h3 data-i18n="pro_title">Unlock InvoiceSnap Pro (One-Time)</h3>
-      <button type="button" class="btn btn-sm" id="btnClosePro">✕</button>
-    </div>
-    <p style="margin:0; font-size:0.88rem; color:var(--muted);" data-i18n="pro_sub">
-      Pay once on Gumroad — no monthly subscriptions. Your data stays 100% local in your browser.
-    </p>
-    <ul class="pro-list">
-      <li data-i18n="pro_f1">Remove "InvoiceSnap" PDF footer watermark</li>
-      <li data-i18n="pro_f2">Unlimited saved invoices &amp; payment tracking (Free: up to 3)</li>
-      <li data-i18n="pro_f3">1-click CSV tax &amp; revenue export</li>
-      <li data-i18n="pro_f4">Custom brand colors &amp; saved logo</li>
-    </ul>
-
-    <div style="display:grid; gap:0.65rem;">
-      <a class="btn btn-pro" id="gumroadBuyLink" href="https://alpovic.gumroad.com/l/invoicesnap" target="_blank" rel="noopener" data-i18n="pro_buy">
-        Get Lifetime Pro Key on Gumroad →
-      </a>
-      <label class="field">
-        <span data-i18n="pro_key_lbl">Already have a Gumroad License Key?</span>
-        <input id="licenseInput" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" />
-      </label>
-      <div style="display:flex; gap:0.5rem;">
-        <button type="button" class="btn btn-primary" id="btnActivate" style="flex:1;" data-i18n="pro_activate">Activate License</button>
-        <button type="button" class="btn btn-danger" id="btnDeactivate" style="display:none;" data-i18n="pro_deactivate">Deactivate</button>
+  <!-- SETTINGS MODAL -->
+  <dialog id="dialogSettings" class="modal-dialog no-print" closedby="any" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle" class="modal-title" data-i18n="settingsTitle">Settings</h2>
+        <button id="btnCloseSettings" type="button" class="modal-close" aria-label="Close">×</button>
       </div>
-      <small id="licenseMsg" style="color:var(--muted);"></small>
+      <div class="modal-body">
+        <div class="settings-row">
+          <span class="settings-label" data-i18n="settingsThemeLabel">Appearance</span>
+          <div class="segmented-control">
+            <button id="btnThemeLight" type="button" class="seg-btn" data-i18n="themeLight">Light</button>
+            <button id="btnThemeDark" type="button" class="seg-btn" data-i18n="themeDark">Dark</button>
+            <button id="btnThemeSystem" type="button" class="seg-btn" data-i18n="themeSystem">System</button>
+          </div>
+        </div>
+
+        <div class="settings-row">
+          <span class="settings-label" data-i18n="settingsLangLabel">Language</span>
+          <div class="segmented-control">
+            <button id="btnLangEn" type="button" class="seg-btn" data-i18n="langEn">English</button>
+            <button id="btnLangTr" type="button" class="seg-btn" data-i18n="langTr">Türkçe</button>
+          </div>
+        </div>
+
+        <div class="settings-row">
+          <label class="settings-label" for="inputNextSeq" data-i18n="settingsSeqLabel">Next Auto-Increment Number</label>
+          <div class="inline-control">
+            <input id="inputNextSeq" type="number" class="field-input field-input-sm seq-input" min="1" step="1">
+            <button id="btnSaveSeq" type="button" class="btn btn-sm btn-secondary" data-i18n="btnSaveSeq">Update</button>
+          </div>
+        </div>
+
+        <div class="settings-row">
+          <div>
+            <div class="settings-label" data-i18n="settingsLicenseLabel">License</div>
+            <div id="settingsLicenseStatus" class="muted-hint" data-i18n="settingsLicenseFree">Free Edition</div>
+          </div>
+          <button id="btnSettingsManagePro" type="button" class="btn btn-sm btn-secondary" data-i18n="btnSettingsPro">Activate / Manage Pro</button>
+        </div>
+
+        <div class="settings-divider"></div>
+
+        <div class="settings-row">
+          <div>
+            <div class="settings-label" data-i18n="settingsDataLabel">Local Data</div>
+            <div class="muted-hint" data-i18n="settingsDataHint">All data stays 100% on your device in browser localStorage.</div>
+          </div>
+          <div>
+            <button id="btnResetAllData" type="button" class="btn btn-sm btn-danger-ghost" data-i18n="btnResetData">Reset All Local Data</button>
+            <div id="resetConfirmGroup" class="inline-control" hidden>
+              <button id="btnConfirmReset" type="button" class="btn btn-sm btn-danger" data-i18n="btnConfirmReset">Confirm Reset</button>
+              <button id="btnCancelReset" type="button" class="btn btn-sm btn-secondary" data-i18n="btnCancelReset">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-footer-link">
+          <a href="docs/privacy-policy.html" target="_blank" rel="noopener noreferrer" data-i18n="privacyLinkText">Privacy Policy (100% Local, Zero Tracking)</a>
+        </div>
+      </div>
     </div>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- PRO UPGRADE & INLINE LICENSE ACTIVATION MODAL -->
+  <dialog id="dialogPro" class="modal-dialog no-print" closedby="any" aria-labelledby="proModalTitle">
+    <div class="modal-card modal-card-pro">
+      <div class="modal-header">
+        <div>
+          <h2 id="proModalTitle" class="modal-title" data-i18n="proModalTitle">InvoiceSnap Pro</h2>
+          <p class="modal-subtitle" data-i18n="proModalSubtitle">One-time $15 payment. Lifetime access across Web App &amp; Browser Extension. Zero subscriptions.</p>
+        </div>
+        <button id="btnClosePro" type="button" class="modal-close" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <ul class="pro-checklist">
+          <li data-i18n="proFeat1">Unlimited clean PDF exports (removes footer branding) &amp; unlimited line items</li>
+          <li data-i18n="proFeat2">Custom Business Logo &amp; 3 Executive Brand Accents (Navy, Emerald, Slate)</li>
+          <li data-i18n="proFeat3">Payment Ledger with Paid / Pending / Overdue KPIs</li>
+          <li data-i18n="proFeat4">1-Click Reusable Client Directory</li>
+          <li data-i18n="proFeat5">Accounting CSV Export (Excel &amp; formula-injection safe)</li>
+        </ul>
 
-  <script>
-    // === CONFIGURE YOUR GUMROAD PRODUCT HERE ===
-    const GUMROAD_BUY_URL = "https://alpovic.gumroad.com/l/invoicesnap";
-    // Optional: paste your Gumroad Product ID (Gumroad -> InvoiceSnap -> Share -> API)
-    const GUMROAD_PRODUCT_ID = "";
+        <a id="linkGumroadCheckout" href="https://alpovic.gumroad.com/l/invoicesnap" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block" data-i18n="btnGetLicense">
+          Get Lifetime License ($15) on Gumroad
+        </a>
 
-    const SYMBOLS = { USD: "$", EUR: "€", TRY: "₺", GBP: "£" };
-    const STATUS_CYCLE = ["Draft", "Sent", "Paid", "Overdue"];
-    const STORAGE_KEY = "invoicesnap_web_saved_v1";
-    const PRO_KEY = "invoicesnap_web_pro_v1";
-    const LOGO_KEY = "invoicesnap_web_logo_v1";
+        <div class="settings-divider"></div>
 
-    const I18N = {
-      en: {
-        local_badge: "100% Local · No Login",
-        btn_save: "Save to Tracker",
-        btn_pdf: "Download PDF",
-        tab_editor: "Editor",
-        sec_doc: "Document & Branding",
-        lbl_type: "Type",
-        lbl_currency: "Currency",
-        lbl_number: "Number",
-        lbl_date: "Issue Date",
-        lbl_due: "Due Date",
-        lbl_logo: "Logo (Optional)",
-        btn_rm_logo: "Remove",
-        lbl_color: "Accent Color",
-        sec_parties: "From & Bill To",
-        lbl_from_name: "Your Name / Studio",
-        lbl_to_name: "Client Name / Company",
-        lbl_from_info: "Your Details (Email / Tax ID)",
-        lbl_to_info: "Client Details",
-        sec_items: "Line Items",
-        btn_add_item: "+ Add Item",
-        lbl_tax: "Tax / VAT (%)",
-        lbl_discount: "Discount (%)",
-        lbl_notes: "Payment Instructions / IBAN / Notes",
-        kpi_paid: "Paid Total",
-        kpi_pending: "Pending / Sent",
-        btn_csv: "Export CSV (Pro)",
-        pv_no: "No:",
-        pv_date: "Date:",
-        pv_due: "Due:",
-        pv_billto: "Bill To",
-        th_desc: "Description",
-        th_qty: "Qty",
-        th_rate: "Rate",
-        th_amount: "Amount",
-        tot_sub: "Subtotal",
-        tot_grand: "Total Due",
-        doc_invoice: "INVOICE",
-        doc_quote: "QUOTE",
-        wm: "Created with InvoiceSnap Web — Remove watermark with Pro",
-        pro_title: "Unlock InvoiceSnap Pro (One-Time)",
-        pro_sub: "Pay once on Gumroad — no monthly subscriptions. Your data stays 100% local in your browser.",
-        pro_f1: "Remove InvoiceSnap PDF footer watermark",
-        pro_f2: "Unlimited saved invoices & payment tracking (Free: up to 3)",
-        pro_f3: "1-click CSV tax & revenue export",
-        pro_f4: "Custom brand colors & saved logo",
-        pro_buy: "Get Lifetime Pro Key on Gumroad →",
-        pro_key_lbl: "Already have a Gumroad License Key?",
-        pro_activate: "Activate License",
-        pro_deactivate: "Deactivate",
-        empty_saved: "No saved invoices yet. Click 'Save to Tracker' to log your first invoice."
-      },
-      tr: {
-        local_badge: "%100 Yerel · Üyelik Yok",
-        btn_save: "Takibe Kaydet",
-        btn_pdf: "PDF İndir",
-        tab_editor: "Düzenleyici",
-        sec_doc: "Belge & Marka",
-        lbl_type: "Belge Türü",
-        lbl_currency: "Para Birimi",
-        lbl_number: "Belge No",
-        lbl_date: "Düzenleme Tarihi",
-        lbl_due: "Vade Tarihi",
-        lbl_logo: "Logo (İsteğe Bağlı)",
-        btn_rm_logo: "Sil",
-        lbl_color: "Marka Rengi",
-        sec_parties: "Gönderen & Müşteri",
-        lbl_from_name: "Adınız / Stüdyo",
-        lbl_to_name: "Müşteri / Firma Adı",
-        lbl_from_info: "Bilgileriniz (E-posta / Vergi No)",
-        lbl_to_info: "Müşteri Bilgileri",
-        sec_items: "Hizmet / Ürün Kalemleri",
-        btn_add_item: "+ Kalem Ekle",
-        lbl_tax: "KDV / Vergi (%)",
-        lbl_discount: "İndirim (%)",
-        lbl_notes: "Ödeme Bilgileri / IBAN / Notlar",
-        kpi_paid: "Tahsil Edilen",
-        kpi_pending: "Bekleyen / Gönderilen",
-        btn_csv: "CSV İndir (Pro)",
-        pv_no: "No:",
-        pv_date: "Tarih:",
-        pv_due: "Vade:",
-        pv_billto: "Sayın / Müşteri",
-        th_desc: "Açıklama",
-        th_qty: "Adet",
-        th_rate: "Birim Fiyat",
-        th_amount: "Tutar",
-        tot_sub: "Ara Toplam",
-        tot_grand: "Genel Toplam",
-        doc_invoice: "FATURA",
-        doc_quote: "FİYAT TEKLİFİ",
-        wm: "InvoiceSnap Web ile oluşturuldu — Pro ile filigranı kaldırın",
-        pro_title: "InvoiceSnap Pro'yu Aç (Tek Seferlik)",
-        pro_sub: "Gumroad üzerinden tek seferlik ödeme — aylık abonelik yok. Verileriniz %100 cihazınızda kalır.",
-        pro_f1: "PDF alt bilgisindeki filigranı kaldır",
-        pro_f2: "Sınırsız fatura kaydı ve ödeme takibi (Ücretsiz: 3 adet)",
-        pro_f3: "Tek tıkla Excel / CSV gelir raporu dışa aktarma",
-        pro_f4: "Özel marka renkleri ve kalıcı logo",
-        pro_buy: "Gumroad'dan Ömür Boyu Pro Al →",
-        pro_key_lbl: "Gumroad Lisans Anahtarınız var mı?",
-        pro_activate: "Lisansı Etkinleştir",
-        pro_deactivate: "Lisansı Kaldır",
-        empty_saved: "Henüz kayıtlı belge yok. İlk belgenizi eklemek için 'Takibe Kaydet'e basın."
-      }
-    };
-
-    let lang = "en";
-    let isPro = Boolean(localStorage.getItem(PRO_KEY));
-    let brandColor = "#2563eb";
-    let items = [
-      { desc: "Custom Chrome Extension (Manifest V3) Development", qty: 1, rate: 290 },
-      { desc: "Cross-Browser Packaging (Edge & Firefox) + Store Guide", qty: 1, rate: 60 }
-    ];
-
-    const $ = (id) => document.getElementById(id);
-
-    function toast(msg) {
-      const el = $("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove("show"), 2600);
-    }
-
-    function fmt(amount, curr = $("currency").value) {
-      const sym = SYMBOLS[curr] || "$";
-      const num = Number(amount || 0).toLocaleString(lang === "tr" ? "tr-TR" : "en-US", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-      return curr === "TRY" ? `${num} ${sym}` : `${sym}${num}`;
-    }
-
-    function calcTotals() {
-      const sub = items.reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.rate) || 0), 0);
-      const discRate = Math.max(0, Number($("discountRate").value) || 0);
-      const taxRate = Math.max(0, Number($("taxRate").value) || 0);
-      const disc = sub * (discRate / 100);
-      const afterDisc = Math.max(0, sub - disc);
-      const tax = afterDisc * (taxRate / 100);
-      const grand = afterDisc + tax;
-      return { sub, discRate, disc, taxRate, tax, grand };
-    }
-
-    function renderItemsEditor() {
-      const wrap = $("itemsList");
-      wrap.innerHTML = "";
-      items.forEach((it, idx) => {
-        const row = document.createElement("div");
-        row.className = "item-row";
-        row.innerHTML = `
-          <input type="text" value="${it.desc.replace(/"/g, "&quot;")}" placeholder="Service or item..." data-k="desc" data-i="${idx}" />
-          <input type="number" min="0" step="1" value="${it.qty}" data-k="qty" data-i="${idx}" aria-label="Qty" />
-          <input type="number" min="0" step="0.01" value="${it.rate}" data-k="rate" data-i="${idx}" aria-label="Rate" />
-          <button type="button" class="icon-del" data-del="${idx}" aria-label="Remove">×</button>
-        `;
-        wrap.appendChild(row);
-      });
-    }
-
-    function renderPreview() {
-      const t = I18N[lang];
-      const curr = $("currency").value;
-      const type = $("docType").value;
-      $("pvDocType").textContent = type === "quote" ? t.doc_quote : t.doc_invoice;
-      $("pvNumber").textContent = $("invNumber").value || "INV-001";
-      $("pvFooterNum").textContent = $("invNumber").value || "INV-001";
-      $("pvIssueDate").textContent = $("issueDate").value || "—";
-      $("pvDueDate").textContent = $("dueDate").value || "—";
-      $("pvFromName").textContent = $("fromName").value || "Your Business";
-      $("pvFromInfo").textContent = $("fromInfo").value || "";
-      $("pvToName").textContent = $("toName").value || "Client";
-      $("pvToInfo").textContent = $("toInfo").value || "";
-      $("pvNotes").textContent = $("notes").value || "";
-      $("pvNotes").style.display = $("notes").value.trim() ? "block" : "none";
-
-      const tbody = $("pvItems");
-      tbody.innerHTML = "";
-      items.forEach((it) => {
-        const tr = document.createElement("tr");
-        const amt = (Number(it.qty) || 0) * (Number(it.rate) || 0);
-        tr.innerHTML = `
-          <td>${(it.desc || "—").replace(/</g, "&lt;")}</td>
-          <td class="num">${Number(it.qty) || 0}</td>
-          <td class="num">${fmt(it.rate, curr)}</td>
-          <td class="num"><b>${fmt(amt, curr)}</b></td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      const { sub, discRate, disc, taxRate, tax, grand } = calcTotals();
-      $("pvSub").textContent = fmt(sub, curr);
-      $("rowDiscount").style.display = discRate > 0 ? "flex" : "none";
-      $("pvDiscLbl").textContent = `${lang === "tr" ? "İndirim" : "Discount"} (${discRate}%)`;
-      $("pvDisc").textContent = `-${fmt(disc, curr)}`;
-      $("rowTax").style.display = taxRate > 0 ? "flex" : "none";
-      $("pvTaxLbl").textContent = `${lang === "tr" ? "KDV" : "Tax"} (${taxRate}%)`;
-      $("pvTax").textContent = fmt(tax, curr);
-      $("pvGrand").textContent = fmt(grand, curr);
-
-      $("pvWatermark").textContent = isPro ? "" : t.wm;
-      $("btnPro").textContent = isPro ? "✓ Pro Active" : "★ Pro";
-      $("btnDeactivate").style.display = isPro ? "inline-flex" : "none";
-    }
-
-    function getSaved() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
-      catch { return []; }
-    }
-    function setSaved(list) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-      renderTracker();
-    }
-
-    function renderTracker() {
-      const list = getSaved();
-      $("tabTrackerBtn").textContent = `${lang === "tr" ? "Takip" : "Tracker"} (${list.length})`;
-      $("trackerLimitInfo").textContent = isPro
-        ? (lang === "tr" ? "Pro: Sınırsız kayıt" : "Pro: Unlimited saved records")
-        : (lang === "tr" ? `Ücretsiz limit: ${list.length}/3` : `Free tier: ${list.length}/3 saved`);
-
-      let paid = 0, pending = 0;
-      const defaultCurr = list[0]?.currency || $("currency").value;
-      list.forEach((inv) => {
-        if (inv.status === "Paid") paid += inv.grand;
-        else pending += inv.grand;
-      });
-      $("kpiPaid").textContent = fmt(paid, defaultCurr);
-      $("kpiPending").textContent = fmt(pending, defaultCurr);
-
-      const box = $("savedList");
-      box.innerHTML = "";
-      if (!list.length) {
-        box.innerHTML = `<p style="font-size:0.85rem; color:var(--muted); margin:0.5rem 0;">${I18N[lang].empty_saved}</p>`;
-        return;
-      }
-      list.forEach((inv) => {
-        const card = document.createElement("div");
-        card.className = "saved-card";
-        card.innerHTML = `
-          <div class="saved-top">
-            <span>${inv.number} · ${inv.toName.replace(/</g, "&lt;")}</span>
-            <span>${fmt(inv.grand, inv.currency)}</span>
+        <div id="proKeyForm" class="license-box">
+          <label class="field-label" for="inputLicenseKey" data-i18n="labelLicenseKey">Already have a Gumroad license key?</label>
+          <div class="license-input-row">
+            <input id="inputLicenseKey" type="text" class="field-input" autocomplete="off" spellcheck="false" data-i18n-placeholder="phLicenseKey" placeholder="Paste license key...">
+            <button id="btnActivateLicense" type="button" class="btn btn-primary" data-i18n="btnActivateLicense">Activate License</button>
           </div>
-          <div class="saved-meta">
-            <span>${inv.issueDate}</span>
-            <div style="display:flex; gap:0.35rem; align-items:center;">
-              <button type="button" class="status-pill st-${inv.status}" data-status="${inv.id}" title="Click to change status">${inv.status}</button>
-              <button type="button" class="btn btn-sm" data-load="${inv.id}">${lang === "tr" ? "Aç" : "Load"}</button>
-              <button type="button" class="btn btn-sm btn-danger" data-rm="${inv.id}">×</button>
-            </div>
+          <p id="licenseFeedback" class="license-feedback" role="status" aria-live="polite"></p>
+        </div>
+
+        <div id="proActiveBox" class="pro-active-box" hidden>
+          <div class="pro-active-head">
+            <span class="status-pill status-paid" data-i18n="proActiveTitle">Pro License Activated</span>
+            <button id="btnDeactivateLicense" type="button" class="btn btn-xs btn-danger-ghost" data-i18n="btnDeactivateLicense">Deactivate on This Device</button>
           </div>
-        `;
-        box.appendChild(card);
-      });
-    }
+          <div id="proActiveKeyText" class="pro-active-meta"></div>
+          <div id="proActiveEmailText" class="pro-active-meta"></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
-    function applyLang(nextLang) {
-      lang = nextLang;
-      document.documentElement.lang = lang;
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const k = el.getAttribute("data-i18n");
-        if (I18N[lang][k]) el.textContent = I18N[lang][k];
-      });
-      document.querySelectorAll("[data-lang]").forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
-      renderPreview();
-      renderTracker();
-    }
+  <div id="toastBanner" class="toast-banner no-print" role="status" aria-live="polite"></div>
 
-    // Event bindings
-    ["docType", "currency", "invNumber", "issueDate", "dueDate", "fromName", "fromInfo", "toName", "toInfo", "taxRate", "discountRate", "notes"]
-      .forEach((id) => $(id).addEventListener("input", renderPreview));
-
-    $("itemsList").addEventListener("input", (e) => {
-      const i = Number(e.target.dataset.i);
-      const k = e.target.dataset.k;
-      if (Number.isInteger(i) && k) {
-        items[i][k] = k === "desc" ? e.target.value : Number(e.target.value);
-        renderPreview();
-      }
-    });
-    $("itemsList").addEventListener("click", (e) => {
-      const idx = e.target.dataset.del;
-      if (idx !== undefined) {
-        items.splice(Number(idx), 1);
-        if (!items.length) items.push({ desc: "", qty: 1, rate: 0 });
-        renderItemsEditor();
-        renderPreview();
-      }
-    });
-    $("btnAddItem").addEventListener("click", () => {
-      items.push({ desc: "", qty: 1, rate: 0 });
-      renderItemsEditor();
-      renderPreview();
-    });
-
-    $("swatches").addEventListener("click", (e) => {
-      const btn = e.target.closest(".swatch");
-      if (!btn) return;
-      brandColor = btn.dataset.color;
-      document.documentElement.style.setProperty("--brand", brandColor);
-      document.querySelectorAll(".swatch").forEach((s) => s.classList.toggle("active", s === btn));
-    });
-
-    $("logoFile").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        $("pvLogo").src = reader.result;
-        $("pvLogo").style.display = "block";
-        $("btnRemoveLogo").style.display = "inline-flex";
-        try { localStorage.setItem(LOGO_KEY, reader.result); } catch {}
-      };
-      reader.readAsDataURL(file);
-    });
-
-    $("btnRemoveLogo").addEventListener("click", () => {
-      $("pvLogo").removeAttribute("src");
-      $("pvLogo").style.display = "none";
-      $("logoFile").value = "";
-      $("btnRemoveLogo").style.display = "none";
-      try { localStorage.removeItem(LOGO_KEY); } catch {}
-      toast(lang === "tr" ? "Logo kaldırıldı." : "Logo removed.");
-    });
-
-    document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => applyLang(b.dataset.lang)));
-    document.querySelectorAll("[data-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const tab = btn.dataset.tab;
-        document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b === btn));
-        $("viewEditor").style.display = tab === "editor" ? "grid" : "none";
-        $("viewTracker").style.display = tab === "tracker" ? "grid" : "none";
-      });
-    });
-
-    $("btnSave").addEventListener("click", () => {
-      const list = getSaved();
-      const id = $("invNumber").value.trim() || `INV-${Date.now()}`;
-      const existingIdx = list.findIndex((x) => x.number === id);
-      if (!isPro && existingIdx === -1 && list.length >= 3) {
-        $("proDialog").showModal();
-        toast(lang === "tr" ? "Ücretsiz planda en fazla 3 kayıt — Pro ile sınırsız!" : "Free tier allows 3 saved invoices — unlock Pro for unlimited!");
-        return;
-      }
-      const { grand } = calcTotals();
-      const record = {
-        id: existingIdx >= 0 ? list[existingIdx].id : String(Date.now()),
-        number: id,
-        docType: $("docType").value,
-        currency: $("currency").value,
-        issueDate: $("issueDate").value,
-        dueDate: $("dueDate").value,
-        fromName: $("fromName").value,
-        fromInfo: $("fromInfo").value,
-        toName: $("toName").value,
-        toInfo: $("toInfo").value,
-        taxRate: Number($("taxRate").value) || 0,
-        discountRate: Number($("discountRate").value) || 0,
-        notes: $("notes").value,
-        items: JSON.parse(JSON.stringify(items)),
-        grand,
-        status: existingIdx >= 0 ? list[existingIdx].status : "Sent"
-      };
-      if (existingIdx >= 0) list[existingIdx] = record;
-      else list.unshift(record);
-      setSaved(list);
-      toast(lang === "tr" ? "Belge takibe kaydedildi!" : "Saved to local tracker!");
-    });
-
-    $("savedList").addEventListener("click", (e) => {
-      const list = getSaved();
-      if (e.target.dataset.status) {
-        const inv = list.find((x) => x.id === e.target.dataset.status);
-        if (inv) {
-          inv.status = STATUS_CYCLE[(STATUS_CYCLE.indexOf(inv.status) + 1) % STATUS_CYCLE.length];
-          setSaved(list);
-        }
-      } else if (e.target.dataset.load) {
-        const inv = list.find((x) => x.id === e.target.dataset.load);
-        if (inv) {
-          $("docType").value = inv.docType;
-          $("currency").value = inv.currency;
-          $("invNumber").value = inv.number;
-          $("issueDate").value = inv.issueDate;
-          $("dueDate").value = inv.dueDate;
-          $("fromName").value = inv.fromName;
-          $("fromInfo").value = inv.fromInfo;
-          $("toName").value = inv.toName;
-          $("toInfo").value = inv.toInfo;
-          $("taxRate").value = inv.taxRate;
-          $("discountRate").value = inv.discountRate;
-          $("notes").value = inv.notes;
-          items = JSON.parse(JSON.stringify(inv.items));
-          renderItemsEditor();
-          renderPreview();
-          document.querySelector('[data-tab="editor"]').click();
-          toast(lang === "tr" ? "Belge yüklendi" : "Invoice loaded");
-        }
-      } else if (e.target.dataset.rm) {
-        setSaved(list.filter((x) => x.id !== e.target.dataset.rm));
-      }
-    });
-
-    $("btnExportCsv").addEventListener("click", () => {
-      if (!isPro) {
-        $("proDialog").showModal();
-        return;
-      }
-      const list = getSaved();
-      if (!list.length) return toast(lang === "tr" ? "Dışa aktarılacak kayıt yok." : "No records to export.");
-      const rows = [["Number", "Type", "Client", "IssueDate", "DueDate", "Currency", "Total", "Status"]];
-      list.forEach((x) => rows.push([x.number, x.docType, `"${x.toName.replace(/"/g, '""')}"`, x.issueDate, x.dueDate, x.currency, x.grand.toFixed(2), x.status]));
-      const blob = new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "invoicesnap-export.csv";
-      a.click();
-    });
-
-    $("btnPdf").addEventListener("click", () => {
-      const oldTitle = document.title;
-      document.title = `${$("invNumber").value || "Invoice"}-${($("toName").value || "Client").replace(/\s+/g, "_")}`;
-      window.print();
-      document.title = oldTitle;
-    });
-
-    $("btnPro").addEventListener("click", () => {
-      $("gumroadBuyLink").href = GUMROAD_BUY_URL;
-      $("proDialog").showModal();
-    });
-    $("btnClosePro").addEventListener("click", () => $("proDialog").close());
-
-    $("btnActivate").addEventListener("click", async () => {
-      const key = $("licenseInput").value.trim().toUpperCase();
-      const gumroadFormat = /^[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}-[A-Z0-9]{8}$/;
-      if (!gumroadFormat.test(key)) {
-        $("licenseMsg").textContent = lang === "tr"
-          ? "Lütfen Gumroad lisans anahtarınızı XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX formatında girin."
-          : "Please enter your Gumroad key in XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX format.";
-        return;
-      }
-      if (!GUMROAD_PRODUCT_ID) {
-        localStorage.setItem(PRO_KEY, key);
-        isPro = true;
-        renderPreview();
-        renderTracker();
-        $("proDialog").close();
-        toast(lang === "tr" ? "Pro etkinleştirildi!" : "Pro unlocked!");
-        return;
-      }
-      $("licenseMsg").textContent = lang === "tr" ? "Doğrulanıyor..." : "Verifying with Gumroad...";
-      try {
-        const res = await fetch("https://api.gumroad.com/v2/licenses/verify", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({ product_id: GUMROAD_PRODUCT_ID, license_key: key })
-        });
-        const data = await res.json();
-        if (data.success) {
-          localStorage.setItem(PRO_KEY, key);
-          isPro = true;
-          renderPreview();
-          renderTracker();
-          $("proDialog").close();
-          toast(lang === "tr" ? "Pro lisans doğrulandı!" : "Pro license verified!");
-        } else {
-          $("licenseMsg").textContent = data.message || "Invalid license key.";
-        }
-      } catch {
-        $("licenseMsg").textContent = "Network error while verifying license.";
-      }
-    });
-
-    $("btnDeactivate").addEventListener("click", () => {
-      localStorage.removeItem(PRO_KEY);
-      isPro = false;
-      renderPreview();
-      renderTracker();
-      $("proDialog").close();
-      toast(lang === "tr" ? "Lisans kaldırıldı." : "License deactivated.");
-    });
-
-    // Init defaults
-    const today = new Date();
-    const due = new Date(today.getTime() + 14 * 86400000);
-    $("issueDate").value = today.toISOString().slice(0, 10);
-    $("dueDate").value = due.toISOString().slice(0, 10);
-    const savedLogo = localStorage.getItem(LOGO_KEY);
-    if (savedLogo) {
-      $("pvLogo").src = savedLogo;
-      $("pvLogo").style.display = "block";
-      $("btnRemoveLogo").style.display = "inline-flex";
-    }
-    renderItemsEditor();
-    renderPreview();
-    renderTracker();
-  </script>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/i18n.js"></script>
+  <script defer src="js/calc.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/gumroad.js"></script>
+  <script defer src="js/preview.js"></script>
+  <script defer src="js/ledger.js"></script>
+  <script defer src="js/app.js"></script>
 </body>
 </html>
